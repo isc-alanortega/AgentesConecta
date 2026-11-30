@@ -193,10 +193,6 @@ def ensure_persistent_agent_worktree(repo_dir: str, worktree_dir: str, branch_na
     git_marker = os.path.join(worktree_dir, ".git")
     if os.path.isdir(worktree_dir) and os.path.exists(git_marker):
         run_cmd(["git", "config", "--global", "--add", "safe.directory", worktree_dir.replace("\\", "/")])
-        # Si quedó algún archivo a medias de una cancelación previa, resguardarlo limpio en stash sin perder caché bin/obj
-        _, dirty = run_cmd(["git", "-C", worktree_dir, "status", "--porcelain"])
-        if dirty.strip():
-            run_cmd(["git", "-C", worktree_dir, "stash", "push", "-u", "-m", f"auto-save-before-{folio}"])
         return f"Worktree permanente reutilizado: {worktree_dir} ({branch_name})"
 
     if os.path.isdir(worktree_dir):
@@ -236,13 +232,13 @@ def extract_thought_from_stream_line(line: str) -> str | None:
 
     raw_str = json.dumps(ev, ensure_ascii=False)
     for tool_key, label in [
-        ("write_file", "✍️ Escribiendo"),
-        ("edit_file", "🛠️ Editando"),
-        ("Write", "✍️ Escribiendo"),
-        ("Edit", "🛠️ Editando"),
-        ("run_command", "🔨 Validando"),
-        ("Shell", "🔨 Ejecutando"),
-        ("read_file", "📖 Revisando"),
+        ("write_file", "Escribiendo"),
+        ("edit_file", "Editando"),
+        ("Write", "Escribiendo"),
+        ("Edit", "Editando"),
+        ("run_command", "Validando"),
+        ("Shell", "Ejecutando"),
+        ("read_file", "Analizando"),
     ]:
         if f'"{tool_key}"' in raw_str:
             m_path = re.search(r'"(?:Path|path|file_path)"\s*:\s*"([^"]+)"', raw_str)
@@ -253,12 +249,42 @@ def extract_thought_from_stream_line(line: str) -> str | None:
     return None
 
 
+def capture_local_uncommitted_context(repo_dir: str, titulo: str, plan_markdown: str) -> str:
+    """
+    Si el Patrón pidió revisar cambios locales sin commit (ej. 'Revisa los cambios que tengo en mi local'),
+    extrae en MODO 100% SOLO LECTURA el `git status` y `git diff` del repositorio principal (`repo_dir`)
+    para que el agente pueda auditarlos sin tocar la carpeta de trabajo activa del Patrón.
+    """
+    combined = f"{titulo}\n{plan_markdown}".lower()
+    if not any(k in combined for k in ("revisa", "revisar", "cambios", "local", "sin commit", "sin hacer commit")):
+        return ""
+    if not os.path.isdir(repo_dir):
+        return ""
+
+    _, st_out = run_cmd(["git", "-C", repo_dir, "status", "-sb"], timeout=20)
+    _, stat_out = run_cmd(["git", "-C", repo_dir, "diff", "--stat"], timeout=20)
+    _, diff_out = run_cmd(["git", "-C", repo_dir, "diff", "--unified=2"], timeout=25)
+    if not st_out.strip() and not diff_out.strip():
+        return "\nCONTEXTO REPO LOCAL DEL PATRÓN: El árbol local no presenta cambios pendientes (`git status` limpio).\n"
+
+    return (
+        f"\n=== CAMBIOS LOCALES SIN COMMIT EN `{repo_dir}` (MODO 100% SOLO LECTURA — PROHIBIDO TOCAR ESE REPO) ===\n"
+        f"git status -sb:\n{st_out[:1600]}\n\n"
+        f"git diff --stat:\n{stat_out[:1400]}\n\n"
+        f"Extracto git diff:\n{diff_out[:4200]}\n"
+        f"INSTRUCCIÓN ESPECIAL DE REVISIÓN: Analiza estos cambios locales del Patrón y escribe tu dictamen técnico detallado "
+        f"(riesgos, buenas prácticas Engrama, hallazgos SQL/C#/Blazor y recomendaciones) en `docs/agentes/revision-local.md` "
+        f"dentro de tu worktree `{os.path.basename(repo_dir)}` SIN modificar el repo principal del Patrón.\n"
+    )
+
+
 def build_compact_token_saving_prompt(
     agente_code: str,
     proyecto: str,
     folio: str,
     titulo: str,
     worktree_dir: str,
+    repo_dir: str,
     plan_markdown: str,
     sql_target_file: str,
     nota_patron: str,
@@ -274,12 +300,13 @@ def build_compact_token_saving_prompt(
     db_proj = "santiagoia" if "santiago" in proyecto.lower() else ("conectanegocios" if "negocio" in proyecto.lower() else "geoconecta")
     sln_hint = f"Solución .NET local: `{sln_path}`" if sln_path else "Proyecto sin solución .NET compilable."
     nota_bloque = f"\nCORRECCIÓN / NOTA PRIORITARIA: {nota_patron}\n" if nota_patron else ""
-    plan_compacto = (plan_markdown or "").strip()[:3800]
+    local_review_ctx = capture_local_uncommitted_context(repo_dir, titulo, plan_markdown)
+    plan_compacto = (plan_markdown or "").strip()[:3400]
 
     return f"""ORDEN APROBADA {folio} | Agente: {agente_code} | Proyecto: {proyecto}
 Título: {titulo}
 Worktree fijo asignado (cwd): `{worktree_dir}` ({sln_hint})
-{nota_bloque}
+{nota_bloque}{local_review_ctx}
 REGLAS DE AHORRO DE TOKENS Y EJECUCIÓN DIRECTA (OBLIGATORIAS):
 1. NO leas `GEMINI.md`, `AGENTS.md` ni manuales externos: todo lo necesario ya está aquí. Ve directo al archivo objetivo.
 2. Trabaja SOLO dentro de `{worktree_dir}` (y si la tarea requiere SQL, escribe el script idempotente en `{sql_target_file}`).
@@ -327,13 +354,13 @@ def main():
 
     prompt = build_compact_token_saving_prompt(
         args.agente, args.proyecto, args.folio, args.titulo,
-        worktree_dir, plan_markdown, sql_target_file, args.nota_patron, sln_path
+        worktree_dir, repo_dir, plan_markdown, sql_target_file, args.nota_patron, sln_path
     )
 
     ide_label = "Antigravity CLI" if cli_kind == "agy" else "Cursor Agent CLI"
     post_live_progress(
         args.api_url, args.bridge_secret, args.propuesta_id, args.agente,
-        f"⚡ {ide_label} trabajando {args.folio} en su worktree fijo ({wt_folder})...",
+        f"{ide_label} trabajando {args.folio} en {wt_folder}...",
         branch_name, worktree_dir
     )
 
@@ -467,20 +494,30 @@ def main():
                 extra_env=dotnet_env,
             )
         build_ok = (b_rc == 0)
-        build_note = "dotnet build incremental: 0 Errores ✅" if build_ok else f"dotnet build ({b_rc}):\n{b_out[-500:]}"
+        build_note = "Compilacion incremental limpia (0 errores)." if build_ok else f"dotnet build ({b_rc}):\n{b_out[-500:]}"
 
     files_summary = ", ".join(changed_files[:10]) if changed_files else ("Script SQL generado" if sql_final else "Validado")
     if len(changed_files) > 10:
         files_summary += f" (+{len(changed_files) - 10} más)"
 
     summary_lines = [
-        f"Motor: {ide_label} (Modo Ahorro de Tokens)",
+        f"Motor: {ide_label}",
         wt_msg,
         f"Archivos ({len(changed_files)}): {files_summary}",
         build_note,
     ]
     if sql_final:
         summary_lines.append(f"Script SQL pendiente listo: {sql_final}")
+
+    # Si el agente generó un dictamen Markdown (ej. docs/agentes/revision-local.md), anexarlo para verlo en la Bandeja Mail
+    rev_md_path = os.path.join(worktree_dir, "docs", "agentes", "revision-local.md")
+    if os.path.isfile(rev_md_path):
+        try:
+            rev_txt = open(rev_md_path, "r", encoding="utf-8", errors="ignore").read().strip()
+            if rev_txt:
+                summary_lines.append("\n--- DICTAMEN DE REVISIÓN ---\n" + rev_txt[:3200])
+        except Exception:
+            pass
 
     result_obj = {
         "ok": build_ok,
