@@ -251,12 +251,11 @@ def extract_thought_from_stream_line(line: str) -> str | None:
 
 def capture_local_uncommitted_context(repo_dir: str, titulo: str, plan_markdown: str) -> str:
     """
-    Si el Patrón pidió revisar cambios locales sin commit (ej. 'Revisa los cambios que tengo en mi local'),
-    extrae en MODO 100% SOLO LECTURA el `git status` y `git diff` del repositorio principal (`repo_dir`)
-    para que el agente pueda auditarlos sin tocar la carpeta de trabajo activa del Patrón.
+    Si el Patrón pidió explícitamente en el título revisar cambios locales sin commit
+    (ej. 'Revisa los cambios que tengo en mi local'), extrae en MODO 100% SOLO LECTURA el git diff.
     """
-    combined = f"{titulo}\n{plan_markdown}".lower()
-    if not any(k in combined for k in ("revisa", "revisar", "cambios", "local", "sin commit", "sin hacer commit")):
+    titulo_low = (titulo or "").lower()
+    if not any(k in titulo_low for k in ("en mi local", "cambios locales", "sin commit", "sin hacer commit")):
         return ""
     if not os.path.isdir(repo_dir):
         return ""
@@ -285,38 +284,45 @@ def build_compact_token_saving_prompt(
     titulo: str,
     worktree_dir: str,
     repo_dir: str,
+    plan_file_path: str,
     plan_markdown: str,
     sql_target_file: str,
     nota_patron: str,
     sln_path: str | None,
 ) -> str:
     """
-    Prompt ultra-compacto diseñado para ahorrar ~70% de tokens:
-    - Incluye ya el Plan recortado a lo esencial y las reglas Engrama en 8 líneas.
-    - PROHÍBE leer manuales externos o explorar otros repositorios.
-    - NO pide al agente ejecutar `dotnet build` pesado porque este runner valida incrementalmente al cerrar.
+    Prompt optimizado para ejecución completa en Worktree permanente:
+    - Incluye los primeros 22,000 caracteres del Plan Maestro y expone la ruta completa `plan_file_path`
+      para que cuando un Plan Maestro sea gigante (ej. 90 KB) el agente lea todas sus secciones C#/Blazor.
     """
-    reader_py = os.path.join(PROYECTOS_ROOT, "agentes", "herramientas", "db_readonly_query.py")
-    db_proj = "santiagoia" if "santiago" in proyecto.lower() else ("conectanegocios" if "negocio" in proyecto.lower() else "geoconecta")
     sln_hint = f"Solución .NET local: `{sln_path}`" if sln_path else "Proyecto sin solución .NET compilable."
-    nota_bloque = f"\nCORRECCIÓN / NOTA PRIORITARIA: {nota_patron}\n" if nota_patron else ""
+    nota_bloque = f"\nCORRECCIÓN / NOTA PRIORITARIA DE DIRECCIÓN:\n{nota_patron}\n" if nota_patron else ""
     local_review_ctx = capture_local_uncommitted_context(repo_dir, titulo, plan_markdown)
-    plan_compacto = (plan_markdown or "").strip()[:3400]
+    full_plan = (plan_markdown or "").strip()
+    plan_compacto = full_plan[:22000]
+    aviso_extenso = (
+        f"\nIMPORTANTE — PLAN EXTENSO ({len(full_plan)} caracteres): Abajo aparecen los primeros 22,000 caracteres. "
+        f"DEBES usar `read_file` por rangos sobre `{plan_file_path}` para leer el resto de secciones (.Share, .API, .Worker, .PWA) "
+        f"y programar TODAS las capas de código C#/Blazor indicadas en el plan (no te quedes solo en el SQL).\n"
+        if len(full_plan) > 22000
+        else ""
+    )
 
     return f"""ORDEN APROBADA {folio} | Agente: {agente_code} | Proyecto: {proyecto}
 Título: {titulo}
 Worktree fijo asignado (cwd): `{worktree_dir}` ({sln_hint})
-{nota_bloque}{local_review_ctx}
-REGLAS DE AHORRO DE TOKENS Y EJECUCIÓN DIRECTA (OBLIGATORIAS):
-1. NO leas `GEMINI.md`, `AGENTS.md` ni manuales externos: todo lo necesario ya está aquí. Ve directo al archivo objetivo.
-2. Trabaja SOLO dentro de `{worktree_dir}` (y si la tarea requiere SQL, escribe el script idempotente en `{sql_target_file}`).
-3. BD 100% Read-Only: NUNCA ejecutes escrituras SQL. Solo si necesitas ver el código real de una tabla/SP en BD, ejecuta:
-   `python "{reader_py}" --project {db_proj} --mode <sp|table|query> ...`
-4. Si creas/modificas código C#/Blazor Engrama: respeta `Share (Objects + DtoModels)` -> `Infrastructure (sp* + IDapperManagerHelper con esquema)` -> `Domain (MapperHelper + IResponseHelper)` -> `Controller ([Route("api/[controller]")] + [HttpPost("Post...")])` -> `PWA (Main*)`.
-5. NO ejecutes `dotnet restore` ni `dotnet build` completos salvo que hayas editado `.cs`/`.razor` y quieras verificar un error puntual (usa `--no-restore -v q`); el runner compilará incrementalmente al terminar.
-6. Responde al final en máximo 4 líneas qué archivos creaste o editaste.
+Archivo del Plan Maestro íntegro: `{plan_file_path}`
+Archivo SQL objetivo (si requiere crear o reparar SQL): `{sql_target_file}`
+{nota_bloque}{local_review_ctx}{aviso_extenso}
+REGLAS DE EJECUCIÓN DIRECTA (OBLIGATORIAS):
+1. NO leas `GEMINI.md`, `AGENTS.md` ni manuales externos: ve directo a programar en `{worktree_dir}`.
+2. Trabaja SOLO dentro de `{worktree_dir}` (y si la tarea incluye cambios o correcciones SQL, escribe/actualiza `{sql_target_file}` asegurando que cada lote separado por `GO` sea 100% idempotente y SIN variables `@scalar` sin `DECLARE` fuera de `CREATE/ALTER PROCEDURE`).
+3. BD 100% Read-Only: NUNCA ejecutes escrituras SQL (el Plan Maestro ya contiene la auditoría completa de BD; evita perder tiempo re-consultando todas las tablas salvo duda puntual).
+4. Programa de corrido TODAS las capas C#/Blazor del Plan Maestro: `Share (Objects + DtoModels)` -> `Infrastructure (sp* + IDapperManagerHelper con esquema)` -> `Domain (MapperHelper + IResponseHelper)` -> `Controller ([Route("api/[controller]")] + [HttpPost("Post...")])` -> `PWA / Worker`.
+5. Verifica con `dotnet build "{sln_path}" --no-restore -v q` si editaste `.cs`/`.razor` para corregir cualquier error antes de terminar.
+6. Responde al final en máximo 6 líneas qué archivos C#/Blazor/SQL creaste o modificaste.
 
-PLAN A IMPLEMENTAR:
+EXTRACTO INICIAL DEL PLAN A IMPLEMENTAR:
 {plan_compacto}
 """
 
@@ -329,11 +335,12 @@ def main():
     parser.add_argument("--proyecto", required=True)
     parser.add_argument("--titulo", required=True)
     parser.add_argument("--plan-file", required=True)
+    parser.add_argument("--sql-file", default="")
     parser.add_argument("--nota-patron", default="")
     parser.add_argument("--api-url", default="")
     parser.add_argument("--bridge-secret", default="OFIA-LOCAL-BRIDGE-2026")
     parser.add_argument("--cli", choices=["auto", "agy", "cursor"], default="auto")
-    parser.add_argument("--timeout-sec", type=int, default=420)
+    parser.add_argument("--timeout-sec", type=int, default=1680)
     args = parser.parse_args()
 
     cli_kind, cli_bin = resolve_agent_cli(args.cli)
@@ -349,12 +356,13 @@ def main():
     sql_dir = os.path.join(PROYECTOS_ROOT, "agentes", "scripts-sql-pendientes", sql_sub)
     os.makedirs(sql_dir, exist_ok=True)
     ts_str = datetime.datetime.now().strftime("%Y%m%d_%H%M")
-    sql_target_file = os.path.join(sql_dir, f"{ts_str}_{args.folio}.sql")
+    sql_target_file = args.sql_file.strip() if args.sql_file and os.path.isfile(args.sql_file.strip()) else os.path.join(sql_dir, f"{ts_str}_{args.folio}.sql")
     sln_path = find_primary_sln(worktree_dir)
 
+    plan_abs = os.path.abspath(args.plan_file)
     prompt = build_compact_token_saving_prompt(
         args.agente, args.proyecto, args.folio, args.titulo,
-        worktree_dir, repo_dir, plan_markdown, sql_target_file, args.nota_patron, sln_path
+        worktree_dir, repo_dir, plan_abs, plan_markdown, sql_target_file, args.nota_patron, sln_path
     )
 
     ide_label = "Antigravity CLI" if cli_kind == "agy" else "Cursor Agent CLI"
@@ -365,13 +373,15 @@ def main():
     )
 
     tools_dir = os.path.join(PROYECTOS_ROOT, "agentes", "herramientas")
+    plan_dir = os.path.dirname(plan_abs)
     if cli_kind == "agy":
-        # Ahorro masivo de tokens: NO pasar --add-dir D:\Proyectos completo; solo su carpeta SQL y lector Read-Only
         cmd = [
             cli_bin,
-            "--mode", "auto",
+            "--dangerously-skip-permissions",
+            "--disable-slash-commands",
             "--add-dir", sql_dir,
             "--add-dir", tools_dir,
+            "--add-dir", plan_dir,
             "--output-format", "stream-json",
             "--print", prompt,
         ]

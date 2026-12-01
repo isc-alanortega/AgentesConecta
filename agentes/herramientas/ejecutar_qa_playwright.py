@@ -143,6 +143,8 @@ def resolve_qa_e2e_dir(qa_worktree_override: str = "") -> str:
         os.path.join(PROYECTOS_ROOT, ".worktrees", "agente-qa-e2e", "PruebasE2E"),
         os.path.join(PROYECTOS_ROOT, "Test Proyecto", "PruebasE2E"),
         r"C:\AgenteConecta\.worktrees\agente-qa-e2e\PruebasE2E",
+        r"C:\ReposGithub\ConectaSoftware\e2e\PruebasE2E",
+        r"C:\ReposGithub\ConectaSoftware\e2e",
         r"C:\AgenteConecta\E2E\PruebasE2E",
     ])
     for c in candidates:
