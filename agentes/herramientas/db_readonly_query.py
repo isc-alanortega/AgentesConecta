@@ -47,6 +47,37 @@ PROJECT_CONFIG = {
     },
 }
 
+
+def _cargar_proyectos_dinamicos() -> None:
+    manifest = os.path.join(PROYECTOS_ROOT, "agentes", "registro-proyectos.json")
+    if not os.path.isfile(manifest):
+        return
+    try:
+        with open(manifest, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        for p in data.get("proyectos", []):
+            slug = (p.get("slug") or "").strip().lower()
+            nombre = (p.get("nombreProyecto") or "").strip()
+            esquema = (p.get("esquemaSql") or "dbo").strip()
+            repo = p.get("rutaRepoAlan") or os.path.join(PROYECTOS_ROOT, nombre)
+            if not slug or slug in PROJECT_CONFIG:
+                continue
+            PROJECT_CONFIG[slug] = {
+                "schema": esquema,
+                "appsettings": [
+                    os.path.join(repo, nombre, f"{nombre}.API", "appsettings.Development.json"),
+                    os.path.join(repo, nombre, f"{nombre}.API", "appsettings.json"),
+                    os.path.join(repo, f"{nombre}.API", "appsettings.Development.json"),
+                    os.path.join(repo, f"{nombre}.API", "appsettings.json"),
+                    os.path.join(PROYECTOS_ROOT, "OficinaIA", "OficinaIA", "OficinaIA.API", "appsettings.Development.json"),
+                ],
+            }
+    except Exception:
+        pass
+
+
+_cargar_proyectos_dinamicos()
+
 FORBIDDEN_REGEX = re.compile(
     r"\b("
     r"INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|TRUNCATE|GRANT|REVOKE|DENY|"

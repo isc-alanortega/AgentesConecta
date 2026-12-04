@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "proyectos": [
+    {
+      "slug": "geoconecta",
+      "nombreProyecto": "GeoConecta",
+      "esquemaSql": "GCIA",
+      "agenteBackend": "agente-geoconecta",
+      "agenteFrontend": "agente-geoconecta-front",
+      "rutaRepoAlan": "D:\\Proyectos\\GeoConecta",
+      "rutaRepoMagdaleno": "C:\\AgenteConecta\\Conecta\\GeoConecta",
+      "carpetaSql": "GeoConecta"
+    },
+    {
+      "slug": "conectanegocios",
+      "nombreProyecto": "ConectaNegocios",
+      "esquemaSql": "CNIA",
+      "agenteBackend": "agente-conectanegocios",
+      "agenteFrontend": "agente-conectanegocios-front",
+      "rutaRepoAlan": "D:\\Proyectos\\ConectaNegocios",
+      "rutaRepoMagdaleno": "C:\\AgenteConecta\\Conecta\\ConectaNegocios",
+      "carpetaSql": "ConectaNegocios"
+    },
+    {
+      "slug": "santiagoia",
+      "nombreProyecto": "SANTIAGOIA",
+      "esquemaSql": "SCIA",
+      "agenteBackend": "agente-santiagoia",
+      "agenteFrontend": "agente-santiagoia-front",
+      "rutaRepoAlan": "D:\\Proyectos\\SANTIAGOIA",
+      "rutaRepoMagdaleno": "C:\\AgenteConecta\\Conecta\\SantiagoConectaIA",
+      "carpetaSql": "SANTIAGOIA"
+    },
+    {
+      "slug": "miradorlanding",
+      "nombreProyecto": "landing-mirador-prod",
+      "esquemaSql": "AMIA",
+      "agenteBackend": "agente-miradorlanding",
+      "agenteFrontend": "agente-miradorlanding",
+      "rutaRepoAlan": "D:\\Proyectos\\landing-mirador-prod",
+      "rutaRepoMagdaleno": "C:\\AgenteConecta\\Conecta\\ElMiradorLanding",
+      "carpetaSql": "AguasMirador"
+    }
+  ]
+}

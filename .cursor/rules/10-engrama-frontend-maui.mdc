@@ -1,0 +1,15 @@
+---
+description: Estándar Engrama de Frontend Multiplataforma (SharedUI + Web Client + .NET MAUI) y delegación obligatoria a agente-frontend-maui
+globs: "**/*.{SharedUI,Client,Front,Mobile,MAUI}/**/*.{cs,razor,xaml,csproj}"
+alwaysApply: true
+---
+
+# Frontend Multiplataforma SharedUI + MAUI (Engrama)
+
+Lee `FRONTEND_SHAREDUI_MAUI.md` en `PlantillaPWA` y `9- Frontend Multiplataforma SharedUI y MAUI.md` en `Regla-MetodologiaEngrama`.
+
+## Reglas
+
+- **Separación Backend vs Frontend**: El Backoffice Administrativo vive en `{Proyecto}.PWA` (`TemplatePWA`), mientras que todo Frontend cliente/público + App Móvil vive en la triada `{Proyecto}.SharedUI` + `{Proyecto}.Client` (Blazor WASM) + `{Proyecto}.Mobile` (`.NET MAUI Blazor Hybrid`), espejeando `SANTIAGOIA`.
+- **Delegación Obligatoria**: Si el usuario pide crear un Frontend nuevo para cualquier proyecto o hacer modificaciones de Frontend/Móvil, el trabajo corresponde a `@agente-frontend-maui` (o el agente `-front` del departamento).
+- **Cero Duplicación**: Todas las páginas, layouts, componentes, servicios HTTP (`POST api/{Controller}/Post{Accion}`) y `wwwroot` compartido residen en `{Proyecto}.SharedUI` registrados mediante `Add{Proyecto}SharedUI()`, logrando que **una sola modificación actualice Web y App Móvil al mismo tiempo**.

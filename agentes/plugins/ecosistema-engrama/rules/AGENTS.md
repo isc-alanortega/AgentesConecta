@@ -4,15 +4,22 @@ Este archivo rige a **todos los agentes** y conversaciones del ecosistema Conect
 
 ## 1. Mapa Oficial de Proyectos y Esquemas SQL
 
-| Proyecto | Ruta en `D:\Proyectos\` | Esquema SQL (`Engrama`) | Agente Especialista | Worktree Permanente Fijo |
+| Proyecto / Departamento | Ruta en `D:\Proyectos\` | Esquema SQL (`Engrama`) | Agentes del Departamento (Back / Front / Landing) | Worktree Permanente Fijo |
 | :--- | :--- | :--- | :--- | :--- |
 | **Innovación y Mejora Pro** | Transversal a todos | Todos (vía lectura) | `agente-estratega-ia` | `D:\Proyectos\.worktrees\agente-estratega-ia` (`worktree/estratega-ia`) |
-| **GeoConecta** | `D:\Proyectos\GeoConecta` | `GCIA` | `agente-geoconecta` | `D:\Proyectos\.worktrees\agente-geoconecta` (`worktree/geoconecta`) |
-| **ConectaNegocios** | `D:\Proyectos\ConectaNegocios` | `CNIA` | `agente-conectanegocios` | `D:\Proyectos\.worktrees\agente-conectanegocios` (`worktree/conectanegocios`) |
-| **Repo Conecta Negocios Landing** | `D:\Proyectos\Repo Conecta Negocios Landing` | N/A (Estático / Marketing) | `agente-conectalanding` | `D:\Proyectos\.worktrees\agente-conectalanding` (`worktree/conectalanding`) |
-| **SANTIAGOIA** | `D:\Proyectos\SANTIAGOIA` | `SCIA` | `agente-santiagoia` | `D:\Proyectos\.worktrees\agente-santiagoia` (`worktree/santiagoia`) |
+| **Depto. Aguas Mirador (Landing)** | `D:\Proyectos\landing-mirador-prod` | Lectura `AMIA` (futuro) | `agente-miradorlanding` | `D:\Proyectos\.worktrees\agente-miradorlanding` (`worktree/miradorlanding`) |
+| **Depto. Aguas Mirador (Backend/Admin)** | `D:\Proyectos\AguasMirador` *(vía Incubadora)* | `AMIA` | `agente-aguasmirador` *(Back + Sync Handy + IA + Admin PWA)* | `D:\Proyectos\.worktrees\agente-aguasmirador` (`worktree/aguasmirador`) |
+| **Depto. Santiago Conecta** | `D:\Proyectos\SANTIAGOIA` | `SCIA` | Back/Admin: `agente-santiagoia`<br>Front/MAUI: `agente-santiagoia-front` | `.worktrees\agente-santiagoia`<br>`.worktrees\agente-santiagoia-front` |
+| **Depto. Conecta Negocios** | `D:\Proyectos\ConectaNegocios` | `CNIA` | Back/Admin: `agente-conectanegocios`<br>Front/MAUI: `agente-conectanegocios-front`<br>Landing: `agente-conectalanding` | `.worktrees\agente-conectanegocios`<br>`.worktrees\agente-conectanegocios-front`<br>`.worktrees\agente-conectalanding` |
+| **Depto. GeoConecta** | `D:\Proyectos\GeoConecta` | `GCIA` | Back/Worker/Admin: `agente-geoconecta`<br>Visor/Front: `agente-geoconecta-front` | `.worktrees\agente-geoconecta`<br>`.worktrees\agente-geoconecta-front` |
 | **Test Proyecto (E2E + Admin)** | `D:\Proyectos\Test Proyecto` | N/A (Playwright + Blazor Admin) | `agente-qa-e2e` | `D:\Proyectos\.worktrees\agente-qa-e2e` (`worktree/qa-e2e`) |
 | **Conecta Software Oficina** | `D:\Proyectos\OficinaIA` | `OFIA` / `dbo` | `agente-oficinaia` | `D:\Proyectos\.worktrees\agente-oficinaia` (`worktree/oficinaia`) |
+| **Incubadora Backend & Admin PWA** | `D:\Proyectos\PlantillaPWA` (+ Nuevos Proyectos) | Nuevo `<XX>IA` (Read-Only) | `agente-incubadora` | `D:\Proyectos\.worktrees\agente-incubadora` (`worktree/incubadora`) |
+| **Fábrica Frontend (`SharedUI + MAUI`)** | Transversal (`SANTIAGOIA` / Nuevos Fronts) | Vía `.Share` + API | `agente-frontend-maui` | `D:\Proyectos\.worktrees\agente-frontend-maui` (`worktree/frontend-maui`) |
+
+> **Protocolo Departamental Backend ↔ Frontend (`D:\Proyectos\agentes\core\protocolo-departamentos-back-front.md`):** Cada departamento divide sus responsabilidades en un **Agente Backend/Admin** (`SQL` + `.Share` + `.API` + `.PWA` Admin) y un **Agente Frontend** (`SharedUI` + `.Client`/`Front` + `.Mobile` MAUI) o **Landing**, trabajando cada uno en su propio worktree fijo y comunicándose necesidades de contratos en `.Share` mediante `send_message` (en vivo / `/teamwork`) o `docs/agentes/handoff-departamento.md` (en turnos autónomos).
+
+> **Regla de Delegación Frontend Multiplataforma (`SharedUI + Web + MAUI`):** El estándar oficial vive en `D:\Proyectos\PlantillaPWA\FRONTEND_SHAREDUI_MAUI.md` y `D:\Proyectos\Regla-MetodologiaEngrama\9- Frontend Multiplataforma SharedUI y MAUI.md` (espejeado de `SANTIAGOIA`). Siempre que el usuario pida **crear un Frontend público/cliente + App Móvil desde cero** o **hacer modificaciones de Frontend (`SharedUI` / `.Client` / `.Mobile` MAUI)** en cualquier proyecto, los agentes deben apoyarse o delegar en **`agente-frontend-maui`** (o el agente `-front` del departamento), mientras el agente Backend atiende SQL, `.Share`, `.API` y la `.PWA` administrativa.
 
 > **Regla de Worktree Único Permanente y Ahorro de Tokens:** Cada agente tiene **un único worktree fijo pre-creado** en `D:\Proyectos\.worktrees\<codigo-agente>`. En ejecución autónoma NUNCA se crean worktrees nuevos por cada folio: cada agente reutiliza siempre el suyo para mantener caliente su caché `bin/obj`, ahorrar tokens y poder trabajar **todos al mismo tiempo en paralelo** sin pisar el código de los demás.
 

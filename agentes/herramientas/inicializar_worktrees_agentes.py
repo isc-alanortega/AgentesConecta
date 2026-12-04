@@ -20,13 +20,21 @@ WORKTREES_BASE = os.path.join(PROYECTOS_ROOT, ".worktrees")
 # Mapa oficial: codigo_agente -> (candidatos_carpeta_repo, rama_fija)
 AGENT_SPECS = [
     ("agente-geoconecta", ["GeoConecta"], "worktree/geoconecta"),
+    ("agente-geoconecta-front", ["GeoConecta"], "worktree/geoconecta-front"),
     ("agente-conectanegocios", ["ConectaNegocios", r"Conecta\ConectaNegocios"], "worktree/conectanegocios"),
+    ("agente-conectanegocios-front", ["ConectaNegocios", r"Conecta\ConectaNegocios"], "worktree/conectanegocios-front"),
     (
         "agente-conectalanding",
         ["Repo Conecta Negocios Landing", "ConectaNegociosFrontPage", "ConectaLanding", r"Conecta\ConectaNegociosFrontPage"],
         "worktree/conectalanding",
     ),
+    (
+        "agente-miradorlanding",
+        ["landing-mirador-prod", "ElMiradorLanding", r"Conecta\ElMiradorLanding"],
+        "worktree/miradorlanding",
+    ),
     ("agente-santiagoia", ["SANTIAGOIA", "SantiagoConectaIA", r"Conecta\SantiagoConectaIA"], "worktree/santiagoia"),
+    ("agente-santiagoia-front", ["SANTIAGOIA", "SantiagoConectaIA", r"Conecta\SantiagoConectaIA"], "worktree/santiagoia-front"),
     ("agente-qa-e2e", ["Test Proyecto", "PruebasE2E", "E2E"], "worktree/qa-e2e"),
     ("agente-oficinaia", ["OficinaIA", r"OficinaIA\Oficina-IA-Conecta"], "worktree/oficinaia"),
     ("agente-conectacontrol", ["ConectaControl", r"Conecta\ConectaControl"], "worktree/conectacontrol"),

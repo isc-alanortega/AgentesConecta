@@ -153,9 +153,46 @@ def resolve_canonical_target(agente_code: str, project_name: str) -> tuple[str, 
                 return full
         return os.path.join(PROYECTOS_ROOT, fallback)
 
+    # 1) Priorizar coincidencias exactas de agentes departamentales y manifiesto dinámico (registro-proyectos.json)
+    if ag_low == "agente-miradorlanding" or "miradorlanding" in ag_low or "landing-mirador" in low or ("mirador" in low and "landing" in low):
+        repo = pick_existing(["landing-mirador-prod", "ElMiradorLanding"], "landing-mirador-prod")
+        return "agente-miradorlanding", "worktree/miradorlanding", repo, "AguasMirador"
+
+    if ag_low == "agente-santiagoia-front":
+        repo = pick_existing(["SANTIAGOIA", "SantiagoConectaIA"], "SANTIAGOIA")
+        return "agente-santiagoia-front", "worktree/santiagoia-front", repo, "SANTIAGOIA"
+
+    if ag_low == "agente-conectanegocios-front":
+        return "agente-conectanegocios-front", "worktree/conectanegocios-front", pick_existing(["ConectaNegocios"], "ConectaNegocios"), "ConectaNegocios"
+
+    if ag_low == "agente-geoconecta-front":
+        return "agente-geoconecta-front", "worktree/geoconecta-front", pick_existing(["GeoConecta"], "GeoConecta"), "GeoConecta"
+
+    # Consultar manifiesto dinámico de proyectos creados por la Incubadora (registro-proyectos.json) ANTES de heurísticas genéricas
+    manifest = os.path.join(PROYECTOS_ROOT, "agentes", "registro-proyectos.json")
+    if os.path.isfile(manifest):
+        try:
+            with open(manifest, "r", encoding="utf-8") as mf:
+                reg = json.load(mf)
+            for item in reg.get("proyectos", []):
+                slug_it = (item.get("slug") or "").strip().lower()
+                nom_it = (item.get("nombreProyecto") or "").strip()
+                ag_back = (item.get("agenteBackend") or f"agente-{slug_it}").strip().lower()
+                ag_front = (item.get("agenteFrontend") or f"agente-{slug_it}-front").strip().lower()
+                repo_it = item.get("rutaRepoAlan") or os.path.join(PROYECTOS_ROOT, nom_it)
+                sql_it = item.get("carpetaSql") or nom_it
+                if ag_low == ag_front and ag_front not in ("agente-frontend-maui", ag_back):
+                    return ag_front, f"worktree/{slug_it}-front", repo_it, sql_it
+                if ag_low == ag_back or (slug_it and slug_it not in ("geoconecta", "conectanegocios", "santiagoia") and (slug_it in low or nom_it.lower() in low)):
+                    if ag_low.endswith("-front"):
+                        return f"agente-{slug_it}-front", f"worktree/{slug_it}-front", repo_it, sql_it
+                    return ag_back, f"worktree/{slug_it}", repo_it, sql_it
+        except Exception:
+            pass
+
     if "geo" in low or "geoconecta" in ag_low:
         return "agente-geoconecta", "worktree/geoconecta", pick_existing(["GeoConecta"], "GeoConecta"), "GeoConecta"
-    if "landing" in low or "front" in low or "conectalanding" in ag_low:
+    if "conectalanding" in ag_low or ("conecta" in low and ("landing" in low or "frontpage" in low)):
         repo = pick_existing(
             ["Repo Conecta Negocios Landing", "ConectaNegociosFrontPage", "ConectaLanding"],
             "Repo Conecta Negocios Landing",
@@ -180,6 +217,10 @@ def resolve_canonical_target(agente_code: str, project_name: str) -> tuple[str, 
     if "control" in low or "conectacontrol" in ag_low:
         repo = pick_existing(["ConectaControl"], "ConectaControl")
         return "agente-conectacontrol", "worktree/conectacontrol", repo, "ConectaControl"
+
+    if ag_low == "agente-frontend-maui":
+        repo_s = pick_existing(["SANTIAGOIA"], "SANTIAGOIA")
+        return "agente-frontend-maui", "worktree/frontend-maui", repo_s, "SANTIAGOIA"
 
     # Transversal / Estratega IA sobre el repo raíz de AgentesConecta
     short = ag_low.replace("agente-", "") or "estratega-ia"
@@ -337,6 +378,7 @@ def main():
     parser.add_argument("--plan-file", required=True)
     parser.add_argument("--sql-file", default="")
     parser.add_argument("--nota-patron", default="")
+    parser.add_argument("--adjuntos-dir", default="")
     parser.add_argument("--api-url", default="")
     parser.add_argument("--bridge-secret", default="OFIA-LOCAL-BRIDGE-2026")
     parser.add_argument("--cli", choices=["auto", "agy", "cursor"], default="auto")
@@ -382,9 +424,13 @@ def main():
             "--add-dir", sql_dir,
             "--add-dir", tools_dir,
             "--add-dir", plan_dir,
+        ]
+        if args.adjuntos_dir and os.path.isdir(args.adjuntos_dir):
+            cmd.extend(["--add-dir", os.path.abspath(args.adjuntos_dir)])
+        cmd.extend([
             "--output-format", "stream-json",
             "--print", prompt,
-        ]
+        ])
     else:
         cmd = [
             cli_bin,

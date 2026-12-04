@@ -1,0 +1,51 @@
+[
+  {
+    "iIdSesion": 1,
+    "vchFolioIncubacion": "INC-20261203-001",
+    "iIdOficinaSolicitante": 1,
+    "nvchTituloIdea": "Nuevo Proyecto en Incubaci\u00F3n",
+    "vchEstatus": "ENTREVISTA_ACTIVA",
+    "iEtapaActual": 1,
+    "Acta": {
+      "nvchNombreProyecto": "",
+      "vchSlug": "",
+      "nvchPropositoNegocio": "Nuevo producto SaaS empresarial en ecosistema Conecta",
+      "vchTipoTenancy": "MultiCliente SaaS (iIdCliente aislado)",
+      "nvchRolesAcceso": "SuperAdmin, AdminCliente, Operativo",
+      "vchEsquemaSql": "NPIA",
+      "vchColorHex": "#0EA5E9",
+      "bIncluyeFrontendMaui": true,
+      "bTieneWorker": false,
+      "iIdOficinaSede": 1,
+      "ModulosMvp": [
+        "CatalogosBase",
+        "Operaciones",
+        "Reportes"
+      ],
+      "Integraciones": [
+        "JWT \u002B PBKDF2",
+        "SharedUI \u002B MAUI Blazor Hybrid"
+      ],
+      "BitacoraDecisiones": []
+    },
+    "Mensajes": [
+      {
+        "vchEmisor": "AGENTE_BACK",
+        "nvchNombreEmisor": "Arq. Incubadora Back",
+        "nvchTexto": "Bienvenido al Departamento de Creaci\u00F3n de Proyectos. Aqu\u00ED trabajamos juntos **Arq. Incubadora Back** (\u0060PlantillaPWA\u0060 \u002B SQL \u002B API) y **Arq. Frontend \u0026 MAUI** (\u0060SharedUI\u0060 \u002B Web \u002B App M\u00F3vil).\n\n**Pregunta 1 de 6 (Visi\u00F3n y Nombre):** \u00BFQu\u00E9 problema va a resolver este nuevo sistema, para qu\u00E9 tipo de clientes/usuarios es y c\u00F3mo te gustar\u00EDa llamarlo?",
+        "OpcionesRapidas": [
+          "ConectaCRM \u2014 Seguimiento comercial, prospectos, cotizaciones y clientes",
+          "ConectaRH \u2014 Control de personal, asistencia, n\u00F3mina e incidencias",
+          "ConectaCitas \u2014 Agenda inteligente, reservas de clientes y recordatorios",
+          "ConectaInventario \u2014 Almacenes, entradas/salidas, compras y c\u00F3digos QR"
+        ],
+        "ArchivosAdjuntos": [],
+        "dtFecha": "2026-12-03T19:44:17.0387995Z"
+      }
+    ],
+    "iIdDepartamentoCreado": null,
+    "nvchResumenFundacion": "",
+    "dtCreacion": "2026-12-03T19:44:17.0380936Z",
+    "dtActualizacion": "2026-12-03T19:44:17.0382005Z"
+  }
+]
