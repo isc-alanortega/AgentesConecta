@@ -1,4 +1,4 @@
-# PLAN MAESTRO INTEGRAL — Departamento `Aguas Mirador` (`AMIA`) + División Departamental Back/Front
+1 # PLAN MAESTRO INTEGRAL — Departamento `Aguas Mirador` (`AMIA`) + División Departamental Back/Front
 
 - **Fecha:** 2026-12-03
 - **Departamento:** **Aguas Mirador**

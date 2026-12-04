@@ -40,6 +40,16 @@
       "rutaRepoAlan": "D:\\Proyectos\\landing-mirador-prod",
       "rutaRepoMagdaleno": "C:\\AgenteConecta\\Conecta\\ElMiradorLanding",
       "carpetaSql": "AguasMirador"
+    },
+    {
+      "slug": "aguasmirador",
+      "nombreProyecto": "AguasMirador",
+      "esquemaSql": "AMIA",
+      "agenteBackend": "agente-aguasmirador",
+      "agenteFrontend": "agente-frontend-maui",
+      "rutaRepoAlan": "D:\\Proyectos\\AguasMirador",
+      "rutaRepoMagdaleno": "C:\\AgenteConecta\\Conecta\\AguasMirador",
+      "carpetaSql": "AguasMirador"
     }
   ]
 }

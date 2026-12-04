@@ -1,26 +1,27 @@
 [
   {
     "iIdSesion": 1,
-    "vchFolioIncubacion": "INC-20261203-001",
+    "vchFolioIncubacion": "INC-20261204-001",
     "iIdOficinaSolicitante": 1,
     "nvchTituloIdea": "Nuevo Proyecto en Incubaci\u00F3n",
-    "vchEstatus": "ENTREVISTA_ACTIVA",
+    "vchEstatus": "FUNDADO",
     "iEtapaActual": 1,
     "Acta": {
-      "nvchNombreProyecto": "",
-      "vchSlug": "",
-      "nvchPropositoNegocio": "Nuevo producto SaaS empresarial en ecosistema Conecta",
+      "nvchNombreProyecto": "AguasMirador",
+      "vchSlug": "aguasmirador",
+      "nvchPropositoNegocio": "Plataforma administrativa SaaS conectada a Handy API v2 con IA predictiva anti-mermas por temporada y clima, env\u00EDo diario de reporte PDF matutino por correo y sistema de cobranza por m\u00F3dulos para Aguas Frescas El Mirador.",
       "vchTipoTenancy": "MultiCliente SaaS (iIdCliente aislado)",
       "nvchRolesAcceso": "SuperAdmin, AdminCliente, Operativo",
-      "vchEsquemaSql": "NPIA",
-      "vchColorHex": "#0EA5E9",
-      "bIncluyeFrontendMaui": true,
-      "bTieneWorker": false,
+      "vchEsquemaSql": "AMIA",
+      "vchColorHex": "#F59E0B",
+      "bIncluyeFrontendMaui": false,
+      "bTieneWorker": true,
       "iIdOficinaSede": 1,
       "ModulosMvp": [
-        "CatalogosBase",
-        "Operaciones",
-        "Reportes"
+        "SincronizacionHandy",
+        "InteligenciaMermasIA",
+        "ReportesMatutinosPdf",
+        "LicenciamientoModulos"
       ],
       "Integraciones": [
         "JWT \u002B PBKDF2",
@@ -40,12 +41,20 @@
           "ConectaInventario \u2014 Almacenes, entradas/salidas, compras y c\u00F3digos QR"
         ],
         "ArchivosAdjuntos": [],
-        "dtFecha": "2026-12-03T19:44:17.0387995Z"
+        "dtFecha": "2026-12-04T15:03:31.936276Z"
+      },
+      {
+        "vchEmisor": "SISTEMA",
+        "nvchNombreEmisor": "Ceremonia de Fundaci\u00F3n Completada",
+        "nvchTexto": "Proyecto \u0060AguasMirador\u0060 fundado con 0 errores de compilaci\u00F3n en \u0060D:\\Proyectos\\AguasMirador\u0060.\n- Script SQL pendiente: \u0060D:\\Proyectos\\agentes\\scripts-sql-pendientes\\AguasMirador\\20261204_0907_001_fundacion_AMIA.sql\u0060\n- Plan inicial: \u0060D:\\Proyectos\\agentes\\planes\\AguasMirador\\PLAN-001-fundacion-aguasmirador.md\u0060\n- Sala 3D inaugurada: \u0060Depto \u00B7 AguasMirador (AMIA)\u0060",
+        "OpcionesRapidas": [],
+        "ArchivosAdjuntos": [],
+        "dtFecha": "2026-12-04T15:07:45.9397188Z"
       }
     ],
-    "iIdDepartamentoCreado": null,
-    "nvchResumenFundacion": "",
-    "dtCreacion": "2026-12-03T19:44:17.0380936Z",
-    "dtActualizacion": "2026-12-03T19:44:17.0382005Z"
+    "iIdDepartamentoCreado": 1,
+    "nvchResumenFundacion": "Proyecto \u0060AguasMirador\u0060 fundado con 0 errores de compilaci\u00F3n en \u0060D:\\Proyectos\\AguasMirador\u0060.\n- Script SQL pendiente: \u0060D:\\Proyectos\\agentes\\scripts-sql-pendientes\\AguasMirador\\20261204_0907_001_fundacion_AMIA.sql\u0060\n- Plan inicial: \u0060D:\\Proyectos\\agentes\\planes\\AguasMirador\\PLAN-001-fundacion-aguasmirador.md\u0060\n- Sala 3D inaugurada: \u0060Depto \u00B7 AguasMirador (AMIA)\u0060",
+    "dtCreacion": "2026-12-04T15:03:31.9357866Z",
+    "dtActualizacion": "2026-12-04T15:07:45.9397085Z"
   }
 ]
